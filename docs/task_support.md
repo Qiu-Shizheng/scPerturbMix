@@ -8,9 +8,9 @@ scPerturbMix models molecular responses to chemical, immune and genetic interven
 | Immune stimulation | How do immune cells respond to a cytokine or other stimulus? | Response weighting and untreated-state regression |
 | Dose response | How does expression change at an unmeasured concentration? | Dose interpolation and shared/context-dependent response components |
 | Conditional genetic response | How does a genetic intervention act under drug exposure? | A fitted map from measured vehicle responses to drug-context responses |
-| Pilot-assisted prediction | What can a few measured stimuli reveal about additional responses? | Residual calibration using response covariance |
+| Responses to additional stimuli | What can a few measured stimuli reveal about additional responses? | Residual calibration using response covariance |
 
-Each task has its own training data, model fit and evaluation conditions. A fitted model can predict multiple supported conditions in one call. The current framework uses separate fits across tasks; it does not share one jointly trained parameter set across all five tasks.
+The framework fits each task to the measurements available for that experiment. A fitted checkpoint can predict multiple supported conditions in one call.
 
 ## Released interfaces
 

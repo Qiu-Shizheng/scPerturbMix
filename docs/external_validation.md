@@ -4,7 +4,7 @@ The [Immune Dictionary study](https://doi.org/10.1038/s41586-023-06816-9) measur
 
 ## Data and prediction task
 
-The author-provided population analysis objects contain 117,282 cells. Six lymphoid populations contribute 70,991 source cells. The fixed model-fitting rule is refitted to these mouse source responses. Target stimulated profiles are withheld during feature selection, fitting and model selection. Untreated target cells provide the prediction reference. Source and target populations can come from the same mouse.
+The author-provided population analysis objects contain 117,282 cells. Six lymphoid populations contribute 70,991 source cells. The fixed model-fitting rule is refitted to these mouse source responses. Target stimulated profiles are withheld during feature selection, fitting and model selection. Untreated target cells provide the prediction reference. The split holds out cell populations within animals. Every mouse represented in the test groups also contributed cells to the training groups.
 
 The six source populations share 83 eligible cytokines. The test set contains 438 population–cytokine pairs covering 82 cytokines in six macrophage or dendritic-cell populations. Monocytes and neutrophils did not meet the fixed cell and matched-control support criteria.
 

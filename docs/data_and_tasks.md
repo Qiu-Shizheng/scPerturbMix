@@ -2,15 +2,15 @@
 
 scPerturbMix studies a practical question: can responses measured in some cell types, donors or treatment conditions help predict a response that has not yet been measured? Its output is a gene-expression change for a cell population. The evaluated interventions include drugs, immune signals and gene repression.
 
-The evaluation contains **12 experiments from 11 original studies**. Eleven experiments are derived from single-cell RNA measurements. The diffuse midline glioma screen uses bulk RNA measurements from whole wells. The two sci-Plex experiments share one original publication. Multiple prediction tasks, cell populations or measured-response budgets from the same study do not create additional independent datasets.
+The [screen coverage table](data/screen_coverage.tsv) covers the five prediction tasks. Cell counts include the matched controls, validation and test groups before task-specific subsampling. The 791 Cellarity expression profiles are counted separately.
 
-The [cohort table](data/cohort_roles.tsv) provides an English, machine-readable record of all 12 experiments, their source publications, data transformations and training roles.
+The [cohort table](data/cohort_roles.tsv) lists training, validation and test partitions, measurement units and study links. Two additional software examples use glioblastoma and bulk glioma data outside the primary screens.
 
 ## What the model learns
 
-The released response-transfer model is a statistical machine-learning model. It estimates average perturbation responses, measures their variation across source contexts and selects reliability weights using held-out source data. Its programme extension learns low-dimensional directions in source response variation. Biological pathway annotations, such as Hallmark sets, are used for interpretation and evaluation after prediction.
+The released response-transfer model is a statistical machine-learning model. It estimates average perturbation responses, measures their variation across source contexts and selects reliability weights using validation groups. Its programme extension learns low-dimensional directions in source response variation. Biological pathway annotations, such as Hallmark sets, are used for interpretation and evaluation after prediction.
 
-For the released response-transfer checkpoints, the untreated target profile is added to the predicted response at the final step. It sets the expression baseline. The predicted response itself is determined by the source data and the fitted treatment model. The target-context kernel extension additionally uses similarity between untreated cell states to estimate a target-specific response. The benchmark evaluates this extension separately from the exported core response checkpoints.
+For the released response-transfer checkpoints, the untreated target profile is added to the predicted response at the final step. It sets the expression baseline. The predicted response itself is determined by the training responses and the fitted treatment model. The target-context kernel extension additionally uses similarity between untreated cell states to estimate a target-specific response. The benchmark evaluates this extension separately from the exported core response checkpoints.
 
 The software also includes an optional neural reference implementation. The main fitted response checkpoints use NumPy inference and do not require a GPU. See the [response-transfer guide](response_transfer.md) for the training array and model-file format.
 
@@ -19,7 +19,7 @@ The software also includes an optional neural reference implementation. The main
 | Task | Biological question | Data |
 |---|---|---|
 | Drug responses across cell contexts | Can responses in one group of cells predict how another cell population responds to a known drug? | OP3 immune-cell drug screen, Cellarity cultured-to-primary screen |
-| Immune responses across donors and cell types | Can responses in measured immune cells predict stimulation responses in another donor or cell population? | Kang interferon-beta, Parse cytokines, Wood stimulation and the mouse Immune Dictionary |
+| Immune responses across donors, cell types and animals | How do immune responses vary across populations and animals? | Kang, Parse, Wood, Immune Dictionary and mouse neuroinflammation |
 | Dose response | Can measured doses predict responses at an unmeasured concentration? | sci-Plex2, sci-Plex3 |
 | Genetic perturbations across environments | How does the effect of reducing a gene's activity transfer across a cell background, drug environment or donor? | PerturbFate, primary CD4 T-cell panel |
 | Prediction conditioned on measured target responses | How much do a few measured target responses help predict the remaining stimuli? | Parse and Wood, reusing their donors and experiments |
@@ -45,7 +45,8 @@ Untreated target cells are usually available. In a zero-support task, no treated
 | PerturbFate | 80 target genes | 26 target genes | Drug-treated responses of 27 held-out genes, with their vehicle responses available as inputs |
 | Primary CD4 T-cell panel | Two donors, each with resting and two activated states | A third donor | A fourth donor in the same three states |
 | Diffuse midline glioma PLATE-seq | First DIPG6 plate | Second DIPG6 plate | Two SF8628 plates |
-| Immune Dictionary mouse cytokines | Six lymphoid populations | Leave one source population out | Six macrophage or dendritic-cell populations, covering 438 conditions. Source and target cells may share mice. |
+| Immune Dictionary mouse cytokines | Six lymphoid populations | Leave one lymphoid population out | Six myeloid populations within the same animals, covering 438 conditions |
+| Mouse neuroinflammation | Nine mice in the first batch | Model fitted separately by treatment and tissue | Six treatment-versus-vehicle contrasts across brain and spinal cord in two additional batches of seven and sixteen mice |
 
 ## What each dataset represents
 
@@ -71,7 +72,9 @@ Untreated target cells are usually available. In a zero-support task, no treated
 
 **Diffuse midline glioma: auxiliary bulk drug screening.** This brain-tumour screen measures whole-well RNA after 372 drug treatments. It includes two plates each from DIPG6 and SF8628 cells. It uses bulk PLATE-seq, so its evidence is listed separately from the single-cell experiments. Doses differ between cell lines for 114 drugs. The evaluated expression endpoint has limited replicate drug-response agreement and differs from the original study's regulatory-protein activity endpoint. [Original study](https://doi.org/10.1038/s41588-026-02550-w).
 
-**Immune Dictionary: cytokine responses in mouse lymph nodes.** Cytokines are immune-signalling proteins. The author-provided population objects contain 117,282 cells. Six lymphoid source populations supply 83 eligible stimuli, and six macrophage or dendritic-cell targets supply 438 held-out conditions covering 82 stimuli. The fixed modelling rule is fitted to mouse source data. The objects include author-selected analysis subsets and refined cell annotations. [Study](https://doi.org/10.1038/s41586-023-06816-9), [data portal](https://www.immune-dictionary.org/download/) and [evaluation guide](external_validation.md).
+**Immune Dictionary: cytokine responses in mouse lymph nodes.** Cytokines are immune-signalling proteins. The author-provided population objects contain 117,282 cells. Six lymphoid source populations supply 83 eligible stimuli, and six macrophage or dendritic-cell targets supply 438 held-out conditions covering 82 stimuli. Model fitting uses lymphoid responses. Training and test groups are separated by cell population within animals. The objects include author-selected analysis subsets and refined cell annotations. [Study](https://doi.org/10.1038/s41586-023-06816-9), [data portal](https://www.immune-dictionary.org/download/) and [evaluation guide](external_validation.md).
+
+**Neuroinflammation in mice.** Immune cells from brain and spinal cord provide measurements for two PD-1-directed cell therapies. One therapy also releases interleukin-10. Model fitting used nine animals. Across six comparisons with vehicle in two additional batches, predicted and measured changes had a mean Pearson correlation of 0.758. The second test batch included both therapies. The correlation between their predicted and measured differences was 0.630 in brain and 0.721 in spinal cord. [Study](https://doi.org/10.1016/j.cell.2026.06.036) · [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327494)
 
 ## Interpreting external validation
 

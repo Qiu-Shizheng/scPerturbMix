@@ -62,7 +62,7 @@ The example uses a source control to demonstrate the file format. For your exper
 | [OP3 gene and programme model](models/response_transfer/op3_programs) | 5,317 | Parallel gene and learned-programme reliability, with source-only selection |
 | [Cellarity response transfer](models/response_transfer/primary) | 13,290 | Six cultured source lines; four primary-cell populations |
 | [Glioblastoma expression](models/expression) | 512 | A172 fitting, T98G selection and U87MG development evaluation |
-| [Mouse cytokine responses](models/response_transfer/immune_dictionary) | 2,000 | Six lymphoid source populations, 83 named cytokine conditions, six external target populations |
+| [Mouse cytokine responses](models/response_transfer/immune_dictionary) | 2,000 | Six lymphoid source populations, 83 named cytokine conditions, six held-out myeloid populations |
 
 Drug checkpoints predict their listed drug–dose–time conditions. The mouse cytokine checkpoint accepts registered condition identifiers, with dose and exposure recorded in its catalogue. The expression model has a separate command documented in its [README](models/expression/README.md).
 
@@ -150,25 +150,36 @@ The programme basis is learned anew inside each source-validation fold. Selectio
 
 A fitted response model can predict a batch of supported perturbation conditions in one call. Drug, immune-stimulation, dose and genetic-response experiments use the components and fits appropriate to their inputs. The research framework evaluates several tasks, with separate fitting for each task. The released command-line model fits gene and programme responses and predicts the conditions stored in a checkpoint. See the [task guide](docs/task_support.md) for the available interfaces and experiment roles.
 
+## Compare drug effects in human myeloid cells
+
+Run the [OP3 drug-pair example](examples/drug_pairs/) to compare rankings of genes that distinguish two interventions.
+
+```bash
+python -m pip install pandas scipy
+python examples/drug_pairs/matched_drug_pairs.py --output matched_drug_pairs.csv
+```
+
+The example uses aggregate scores from **127 drugs**. On the **7,995 pairs** with scores for every method, scPerturbMix recovered **20.80%** of the 100 genes with the largest measured differences on average. This was the highest mean overlap among the 22 settings evaluated. The script reports uncertainty by omitting one drug and every pair containing it at each step.
+
 ## Research tasks and data
 
-The study inventory includes **12 experiments from 11 original studies**. Ten single-cell datasets support the primary perturbation tasks. A glioblastoma expression screen and a bulk RNA-sequencing experiment supply auxiliary analyses. Most endpoints are average expression responses for a cell population under a defined treatment.
+The five tasks span single-cell screens covering more than nine million eligible cells, including controls, validation and test groups. The Cellarity screen contributes 791 aggregate profiles. Most predictions are changes in mean gene expression within a cell population. [Screen coverage](docs/data/screen_coverage.tsv) lists the units, gene panels and test conditions.
 
 | Task | Datasets | Prediction target |
 |---|---|---|
 | Drug responses across cell contexts | OP3 immune-cell drug screen; Cellarity primary-cell drug atlas | Treated myeloid or primary-cell populations |
-| Immune responses across donors and cell types | Kang interferon-beta, Parse cytokines, Wood stimulation, mouse Immune Dictionary | Human monocyte responses in a held-out donor, or mouse macrophage and dendritic-cell responses in held-out populations |
+| Immune responses across cell types, donors and animals | Kang interferon, Parse cytokines, Wood stimulation, Immune Dictionary, mouse neuroinflammation | Monocyte responses in new donors, responses in other immune populations or treatment effects in separate mice |
 | Dose response | sci-Plex2 lung-cell dose series; sci-Plex3 cancer-cell dose screen | Responses at held-out concentrations |
 | Genetic perturbations across environments | PerturbFate, primary CD4 T-cell panel | Responses in a held-out cell background, target-gene group or donor |
 | Prediction conditioned on measured target responses | Parse blood-cell cytokine screen; Wood blood-cell stimulus panel | Remaining stimuli after observing a few target-context responses |
 
-The measured-response task reuses two studies. The glioblastoma expression screen and diffuse midline glioma PLATE-seq screen provide auxiliary expression and measurement-resolution analyses. sci-Plex2 and sci-Plex3 come from the same original study.
+Parse and Wood contribute to two tasks. Each group of cells is counted once. The software also includes a glioblastoma expression example and a bulk glioma analysis outside these five tasks.
 
 In most external-study evaluations, a model is fitted to permitted source cells from that study and predicts its held-out targets. Transferring a fixed parameter-selection rule still allows source-response coefficients to be fitted in the new study. These roles are recorded in the [dataset guide](docs/data_and_tasks.md) and [downloadable cohort table](docs/data/cohort_roles.tsv). Immune-stimulation experiments measure cellular responses to immune signals.
 
 ## Evaluation
 
-In the OP3 development task, the hierarchical gate has MSE **0.074658** and mean response Pearson correlation **0.224**, compared with **0.075912** and **0.193** for the separately selected compound-only gate. The comparison uses 127 drugs and the same 5,317 response genes. Cellarity effects vary by population. The [model guide](docs/response_transfer.md) reports the complete population comparison and scope.
+In the OP3 development task, the gene-weighted estimator has MSE **0.074658** and mean response Pearson correlation **0.224**, compared with **0.075912** and **0.193** for the separately selected compound-weighted estimator. The comparison uses 127 drugs and the same 5,317 response genes. Cellarity effects vary by population. The [model guide](docs/response_transfer.md) reports the complete population comparison and scope.
 
 The optional refined OP3 model has MSE **0.074393** and response correlation **0.225**, compared with **0.075823** for a compound-only model selected using the same wider search. Use `--search extended` with `scperturbmix-fit` to apply this fitting procedure to your own source profiles. The original model and default search remain available for reproduction.
 

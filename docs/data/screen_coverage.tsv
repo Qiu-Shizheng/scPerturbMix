@@ -1,0 +1,12 @@
+Screen	Eligible count	Unit	Evaluation	Genes	Prediction setting
+OP3 immune-cell drug screen	241225	cells	127 drugs	5,317	B/T/NK cells to myeloid cells, shared donors
+Cellarity primary-cell screen	791	profiles	136 conditions in four populations	13,290	Six cultured lines to four primary populations
+Kang blood-cell interferon study	23903	cells	8 donors, 2 monocyte populations	2,000 per fold	Other-donor B/T/NK sources to held-out donor monocytes
+Parse blood-cell cytokine screen	8621044	cells	2,003 responses in 12 donors	2,000 per fold	Other-donor B/T/NK sources to held-out donor monocytes
+Wood blood-cell stimulus panel	96039	cells	12 donors in two batches	2,000 per fold	Donor and monocyte holdouts, with separate native-model and target-response calibration tasks
+Immune Dictionary mouse cytokine atlas	100973	cells	438 responses in six populations	2,000	Six source lymphoid populations to held-out myeloid populations
+Mouse neuroinflammation study	34179	cells	Six comparisons in 23 mice	2,000 per tissue	Treatment effects across mice, with separate analyses within brain immune populations
+sci-Plex2 dense-dose screen	18340	cells	7 conditions	32,418	5 and 50 μM for testing, 0.5 μM for validation
+sci-Plex3 dose screen	26046	cells	54 conditions	512	Endpoint-dose fit, interior-dose evaluation
+PerturbFate melanoma screen	52258	cells	27 genetic targets	26,357	80 training, 26 validation and 27 test genes with vehicle responses
+Primary CD4 T-cell panel	48898	cells	35 conditions	18,129	Two training donors, one validation donor and one test donor
